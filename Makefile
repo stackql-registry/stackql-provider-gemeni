@@ -1,7 +1,7 @@
 # StackQL `gemini` provider factory.
 #
-# Run under a POSIX environment (WSL on Windows - the pinned ./stackql
-# binary is a Linux ELF). Live targets need GEMINI_API_KEY exported, or an
+# Run under a POSIX shell (Linux, WSL, or Git Bash on Windows) with stackql
+# on PATH or at ./stackql. Live targets need GEMINI_API_KEY exported, or an
 # `.env` file at the repo root with `export GEMINI_API_KEY=...` (git-ignored).
 #
 #   make all      - drift check, full pipeline build, guards, tests, docs
@@ -10,7 +10,7 @@
 #   make test     - meta routes walk + mock smoke suite
 #   make docs     - docgen (enrich + scrub) + docs-example guard
 #
-# Publishing (registry PR, Netlify site) is a manual gate - nothing here
+# Publishing (registry PR, GitHub Pages site) is a manual gate - nothing here
 # pushes anything anywhere.
 
 SHELL := /bin/bash
@@ -80,7 +80,7 @@ check-doc-examples:
 
 docs: docgen check-doc-examples
 
-# local docusaurus build (Netlify runs this in CI; not part of `make all`)
+# local docusaurus build (the Pages workflows run this in CI; not part of `make all`)
 website:
 	cd website && yarn install && yarn build
 

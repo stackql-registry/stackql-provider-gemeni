@@ -12,8 +12,9 @@ keywords:
   - cloud inventory
 description: Query and interact with the Google Gemini API using SQL
 custom_edit_url: null
-image: /img/stackql-cover.png
+image: /img/stackql-gemini-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';

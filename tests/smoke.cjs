@@ -31,6 +31,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { spawn, spawnSync } = require('child_process');
 const YAML = require('yaml');
 
@@ -45,7 +46,18 @@ const DEFAULT_FATAL = [
   'no such column',
   'cannot find matching operation',
   'unknown flag',
+  // stackql presents a read that got an HTTP error as an EMPTY table, exit
+  // 0, with this diagnostic on stderr - without the pattern a 401/403 on a
+  // list with no row expectations would pass
+  'http response status code: ',
 ];
+
+// Not a failure: the Gemini API answers an empty list with `{}` (no
+// collection key). stackql (v0.10.x and v1.x alike) reads that as an empty
+// table, exit 0, and writes this diagnostic to stderr. It is stripped before
+// the fatal-pattern scan, so every other 'error processing response' still
+// fails the test.
+const EMPTY_READ_DIAGNOSTIC = /^error processing response: unknown key \S+[ \t]*\r?$/gm;
 
 function argOf(flag, dflt) {
   const i = process.argv.indexOf(flag);
@@ -163,7 +175,11 @@ function render(tpl, vars, testName) {
 }
 
 function runStackql(registry, sql, extraEnv) {
-  const reg = JSON.stringify({ url: `file://${registry}`, localDocRoot: registry, verifyConfig: { nopVerify: true } });
+  // pathToFileURL, not `file://${registry}`: on Windows the latter is
+  // file://D:\... and stackql rejects it ("invalid port ... after host");
+  // on Linux both give file:///tmp/...
+  const url = pathToFileURL(registry).href;
+  const reg = JSON.stringify({ url, localDocRoot: registry, verifyConfig: { nopVerify: true } });
   const r = spawnSync(stackqlBin, ['--registry=' + reg, '--output=json', 'exec', sql], {
     env: { ...process.env, ...extraEnv },
     encoding: 'utf8',
@@ -173,10 +189,14 @@ function runStackql(registry, sql, extraEnv) {
 }
 
 function parseRows(stdout) {
-  // stackql --output=json prints a JSON array (or nothing for DDL/exec)
+  // stackql --output=json prints a JSON array, `null` for an empty result
+  // set, or nothing for DDL/exec
   const text = stdout.trim();
   if (!text) return [];
-  try { return JSON.parse(text); } catch { /* non-JSON chatter */ }
+  try {
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { /* non-JSON chatter */ }
   const m = text.match(/\[[\s\S]*\]/);
   if (m) { try { return JSON.parse(m[0]); } catch { /* fall through */ } }
   return [];
@@ -226,8 +246,9 @@ async function main() {
     const combined = stdout + '\n' + stderr;
     const problems = [];
 
+    const scanned = combined.replace(EMPTY_READ_DIAGNOSTIC, '');
     for (const pat of fatalPatterns) {
-      if (combined.includes(pat)) problems.push(`fatal pattern: '${pat}'`);
+      if (scanned.includes(pat)) problems.push(`fatal pattern: '${pat}'`);
     }
 
     if (t.expect_error) {

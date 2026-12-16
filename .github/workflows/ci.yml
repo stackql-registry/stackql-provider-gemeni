@@ -1,0 +1,164 @@
+name: ci
+
+# Build the gemini provider from the vendored discovery document and run every
+# credential-free test layer on each push / PR, against the latest stackql
+# (stackql/setup-stackql). The live smoke suite runs only where the
+# GEMINI_API_KEY secret is configured. A scheduled job compares the vendored
+# discovery revision with upstream and opens an issue when it moves.
+#
+# Guard 5 (revision drift) is a warning on push / PR, not a failure: Google
+# bumps the discovery revision often, and the committed pin is what gets built
+# and tested. Re-pinning is a conscious act (README, "make pin").
+
+on:
+  push:
+    branches: [main, 'feature/**']
+    paths-ignore: ['website/**']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['website/**']
+  schedule:
+    - cron: '41 3 * * 1'   # weekly discovery drift check (Monday 03:41 UTC)
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (postinstall applies the provider-utils docgen patch)
+        run: npm ci
+
+      # puts the latest stackql on PATH; the meta-routes and smoke runners
+      # resolve it from there
+      - name: Install stackql
+        uses: stackql/setup-stackql@v2
+
+      - name: stackql version
+        run: stackql --version
+
+      - name: Guard 5 - discovery revision drift (warns)
+        run: |
+          if ! npm run --silent locate; then
+            echo "::warning title=Discovery drift::The upstream discovery revision differs from factory/spec-snapshot.json (or upstream was unreachable). Building from the committed pin; re-pin with 'make pin && make all' after review."
+          fi
+
+      - name: Build (convert, pre-pass, split, normalize, analyze, generate, post-pass, guards 1-4 and 6)
+        run: npm run build
+
+      - name: Generated output must match the committed artifacts
+        run: |
+          git add -N .
+          if ! git diff --quiet -- provider-dev/openapi provider-dev/config provider-dev/source; then
+            echo "Generated output differs from the committed artifacts - run 'npm run build' and commit."
+            git diff --stat -- provider-dev/openapi provider-dev/config provider-dev/source
+            exit 1
+          fi
+
+      - name: Meta routes (SHOW / DESCRIBE walk, zero errors)
+        run: npm run test-meta-routes
+
+      - name: Smoke suite (wire-contract-enforcing mock API)
+        run: npm run smoke
+
+      - name: Docs generation and guard 7 (the site build runs in the Pages workflows)
+        run: |
+          npm run docgen
+          npm run check-doc-examples
+
+  smoke-live:
+    # Live smoke suite: read-only queries plus free countTokens calls.
+    # Skipped on pull requests (no secrets for forks) and on the schedule;
+    # skipped with a notice when the secret is not configured.
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install stackql
+        uses: stackql/setup-stackql@v2
+
+      - name: Live smoke suite
+        if: env.GEMINI_API_KEY != ''
+        run: npm run smoke-live
+
+      - name: Live smoke suite skipped (no credentials)
+        if: env.GEMINI_API_KEY == ''
+        run: echo "::notice title=Live smoke skipped::The GEMINI_API_KEY secret is not configured. Credential-free coverage still ran via the mock smoke suite."
+
+  spec-drift:
+    # Compare the vendored discovery revision with upstream on a schedule and
+    # on demand, and open (or comment on) a labelled issue when it moves.
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compare the upstream discovery revision with the pin
+        id: drift
+        run: |
+          set +e
+          node factory/locate.mjs > locate.log 2>&1
+          rc=$?
+          set -e
+          cat locate.log
+          if [ "$rc" -eq 0 ]; then
+            echo "drift=false" >> "$GITHUB_OUTPUT"
+          elif grep -q 'DRIFT' locate.log; then
+            echo "drift=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "upstream unreachable or the pin is incomplete (rc=$rc)"; exit "$rc"
+          fi
+
+      - name: Open a drift issue
+        if: steps.drift.outputs.drift == 'true'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.readFileSync('locate.log', 'utf8');
+            const title = 'Upstream Gemini discovery revision drifted from factory/spec-snapshot.json';
+            const body = [
+              'The upstream discovery document (generativelanguage v1beta) no longer matches the pinned revision.',
+              '',
+              'Run `make pin` (re-pins and re-vendors), then `make all`; review the new operations in provider-dev/config/all_services.csv (they land unmapped), factory/exclusions.yaml (guard 1), the docs callouts in factory/docs-callouts.yaml, and update CLAUDE.md / NOTES.md.',
+              '',
+              '```', log.trim(), '```',
+            ].join('\n');
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'spec-drift',
+            });
+            if (open.length) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: open[0].number, body });
+            } else {
+              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['spec-drift'] });
+            }

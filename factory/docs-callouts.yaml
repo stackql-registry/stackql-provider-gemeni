@@ -1,0 +1,57 @@
+# Caution blocks inserted into the generated service and resource pages by
+# factory/docs-callouts.mjs (run in `npm run docgen` after scrub-docs).
+#
+# CLAUDE.md, "Control plane scope": methods verified live as not working with
+# a GEMINI_API_KEY are either excluded or shipped with an explicit doc
+# callout - never left silently broken. These are the callouts.
+#
+# target: <service>            -> the service index page and every resource
+#                                 page of the service
+#         <service>/<resource> -> that resource page only
+# The script fails if a target page does not exist.
+#
+# Live evidence (2026-12-16, stackql v1.2.1028, discovery revision 20260729):
+#   GET /v1beta/corpora       -> 401 UNAUTHENTICATED
+#   GET /v1beta/tunedModels   -> 501 UNIMPLEMENTED (also tunedModels/{id} and
+#                                .../permissions)
+#   POST models/gemini-2.5-flash-lite:countMessageTokens   -> 404
+#   POST models/gemini-2.5-flash-lite:countTextTokens      -> 404
+#   POST models/gemini-embedding-001:countTextTokens       -> 404 (although
+#     the model lists countTextTokens in supportedGenerationMethods)
+#   no model in the live models list supports generateMessage,
+#   countMessageTokens, generateText, embedText or batchEmbedText
+
+callouts:
+  - target: corpora
+    title: Not available with an API key
+    text: >-
+      The `corpora` endpoints do not accept a Gemini API key: listing corpora
+      with a `GEMINI_API_KEY` returns 401 `UNAUTHENTICATED` (verified
+      2026-12-16). They need OAuth credentials, which this provider does not
+      use. Reads return no rows (stackql writes the HTTP error to stderr);
+      other methods fail.
+
+  - target: tuned_models
+    title: Not available with an API key
+    text: >-
+      Model tuning is not available through the Gemini API: the `tunedModels`
+      endpoints return 501 `UNIMPLEMENTED` for a `GEMINI_API_KEY` (verified
+      2026-12-16). Reads return no rows (stackql writes the HTTP error to
+      stderr); other methods fail.
+
+  - target: models/messages
+    title: Legacy PaLM methods
+    text: >-
+      No current model supports `generate_message` or `count_message_tokens`
+      (both return 404, verified 2026-12-16), and Google has since removed
+      both methods from the API. Use `gemini.models.content` and
+      `gemini.models.token_counts`.
+
+  - target: models/text
+    title: Legacy PaLM methods
+    text: >-
+      No current model supports `generate_text`, `embed_text` or
+      `batch_embed_text`, and `count_text_tokens` returns 404 even on the
+      embedding models that list it (verified 2026-12-16). Use
+      `gemini.models.content`, `gemini.models.embeddings` and
+      `gemini.models.token_counts`.

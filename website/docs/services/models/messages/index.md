@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage gemini resources using SQL
+description: "Query, deploy and manage the messages resource in the gemini models service using SQL"
 custom_edit_url: null
 image: /img/stackql-gemini-provider-featured-image.png
 ---
@@ -21,6 +21,12 @@ import TabItem from '@theme/TabItem';
 import SchemaTable from '@site/src/components/SchemaTable/SchemaTable';
 
 Creates, updates, deletes, gets or lists a <code>messages</code> resource.
+
+:::caution[Legacy PaLM methods]
+
+No current model supports `generate_message` or `count_message_tokens` (both return 404, verified 2026-12-16), and Google has since removed both methods from the API. Use `gemini.models.content` and `gemini.models.token_counts`.
+
+:::
 
 ## Overview
 <table><tbody>
