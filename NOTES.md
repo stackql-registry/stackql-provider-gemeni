@@ -21,33 +21,46 @@ not belong there.
 
 ## Test status
 
-- `make test-meta-routes`: green, zero errors (10/32/75, 3.4s).
+Re-run 2026-12-16 for publish readiness on stackql v1.2.1028 (Windows, Git
+Bash), provider-utils 0.8.0 - details in CLAUDE.md, "Publish-readiness
+findings".
+
+- Build + guards: green; regenerated artifacts identical to the committed
+  ones (apart from provider.yaml service order on NTFS).
+- Meta routes: green, zero errors (10 services / 33 resources incl. the view
+  / 76 methods).
 - `make smoke` (mock): 17/17 green. Proves 401-without-header, no `key`
   query param, naive body fan-out (contents arrives as a real JSON array),
   pageToken auto-pagination (5 rows over 2 pages, terminates), objectKey
   list unwrapping, INSERT RETURNING, DELETE, EXEC with the schema_override
   envelope, and the vw_model_capabilities view.
-- `make smoke-live`: NOT yet run. GEMINI_API_KEY was not visible to the
-  build shells (it lives only in an interactive WSL session; it is in no
-  profile file, no running process environment, and not in the Windows
-  environment). To run: `export GEMINI_API_KEY=...` (or drop
-  `export GEMINI_API_KEY=...` into a git-ignored `.env` at the repo root),
-  then `make smoke-live`. Live tests are read-only + free countTokens.
-- Website: docgen output builds under docusaurus with the vendored
-  stackql/docusaurus-config (see CLAUDE.md for any caveats).
+- `make smoke-live`: 6/6 green (first run; it needed the empty-list fix in
+  tests/smoke.cjs). Live sweep beyond the suite: models list 71 rows, model
+  get, token count, vw_model_capabilities 71 rows, one generateContent on
+  gemini-2.5-flash-lite; files, generated_files, cached_contents,
+  file_search_stores, batches and models.operations empty (HTTP 200 `{}`);
+  corpora 401, tuned_models 501 (doc callouts added).
+- Registry e2e (stackql-provider-tests test-provider.py, run locally): full
+  walk green once omnisdk's "declares no select verb" message is accepted
+  (10 services, 33 resources, 76 methods, 26 selectable, every SHOW INSERT
+  INTO clean); unmodified it stops at auth_tokens.tokens.
 
 ## Open items
 
-1. Run `make smoke-live` once the key is available; then decide the
-   OAuth-only question for `tunedModels.*`/`corpora.*` permissions ops
-   (CLAUDE.md control-plane note) and either exclude or add a doc callout.
-2. GitHub Pages: enable Pages (source: GitHub Actions) on the GitHub repo
-   and point `gemini-provider.stackql.io` DNS at it - the workflows and
-   `website/static/CNAME` are in place; deployment fires on push to `main`
-   touching `website/**`.
+1. Discovery drift: upstream 20261216 adds `environments` and
+   `interactions.auth_tokens` (+8 methods) and removes
+   `models.generateMessage` / `models.countMessageTokens`. Re-pin
+   (`make pin && make all`) needs a taxonomy decision for the new
+   resources.
+2. Microsite host: GitHub Pages serves the site at
+   `gemeni-provider.stackql.io` (DNS, Pages custom domain, stackql.io
+   catalog and redirects all use the repo spelling), not the
+   `gemini-provider.stackql.io` planned here, which has no DNS record.
+   `website/docusaurus.config.js` sets `config.url` to the live host; move
+   both together if the site is renamed.
 3. Registry publication PR from `provider-dev/openapi/src/gemini/` - manual
-   gate.
-4. `models.predict` / `models.predictLongRunning` (Imagen/Veo surface) and
-   the legacy PaLM text/message resources are mapped but have no curated doc
-   examples - extend factory/docgen-select-examples.yaml if they get real
-   usage.
+   gate. Add `images/gemini.png` to the registry for the catalog icon.
+4. `models.predict` / `models.predictLongRunning` (Imagen/Veo surface),
+   `dynamic`, `auth_tokens` and `generated_files` operations were not
+   exercised live and have no curated doc examples - extend
+   factory/docgen-select-examples.yaml if they get real usage.

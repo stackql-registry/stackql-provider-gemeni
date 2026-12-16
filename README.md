@@ -6,7 +6,9 @@ GCP control-plane surfaces (billing, quota, API key management, IAM) authenticat
 
 ## Build and test
 
-Run under WSL/Linux (the pinned `./stackql` binary is a Linux ELF; node >= 18).
+Needs node >= 18 and `stackql` on PATH (or at `./stackql`); verified with stackql v1.2.1028. CI (`.github/workflows/ci.yml`) runs the build and every credential-free test layer against the latest stackql.
+
+On Windows, run from Git Bash with `export npm_config_script_shell="C:/Program Files/Git/bin/bash.exe"` (the `generate` script passes single-quoted JSON), and start a server yourself for the meta-routes walk (`node bin/test-meta-routes.cjs gemini --port <port> --no-server`).
 
 ```bash
 npm install        # once; also applies the local provider-utils docgen patch
