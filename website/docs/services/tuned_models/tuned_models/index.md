@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage gemini resources using SQL
+description: "Query, deploy and manage the tuned_models resource in the gemini tuned_models service using SQL"
 custom_edit_url: null
 image: /img/stackql-gemini-provider-featured-image.png
 ---
