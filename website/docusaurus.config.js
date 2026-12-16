@@ -24,6 +24,15 @@ config.projectName = 'stackql-provider-gemeni';
 config.presets[0][1].docs.editUrl =
   'https://github.com/stackql-registry/stackql-provider-gemeni/edit/main/website/';
 
+// The site is served from gemeni-provider.stackql.io: the GitHub Pages
+// custom domain, its DNS record and the stackql.io catalog entry all use the
+// repo's spelling. The shared config derives https://gemini-provider.stackql.io
+// from providerName, a host with no DNS record, and every canonical URL,
+// og:url, the sitemap, llms.txt and the structured data come from this
+// value. Move it together with static/CNAME and static/robots.txt if the
+// site moves host.
+config.url = 'https://gemeni-provider.stackql.io';
+
 // withStructuredData names the source repository after the provider
 // (stackql-provider-<name>); this site is built from stackql-provider-gemeni.
 config.themeConfig.structuredData.softwareSourceCode = {
