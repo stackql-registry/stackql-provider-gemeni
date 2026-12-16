@@ -22,6 +22,12 @@ import SchemaTable from '@site/src/components/SchemaTable/SchemaTable';
 
 Creates, updates, deletes, gets or lists a <code>corpora</code> resource.
 
+:::caution[Not available with an API key]
+
+The `corpora` endpoints do not accept a Gemini API key: listing corpora with a `GEMINI_API_KEY` returns 401 `UNAUTHENTICATED` (verified 2026-12-16). They need OAuth credentials, which this provider does not use. Reads return no rows (stackql writes the HTTP error to stderr); other methods fail.
+
+:::
+
 ## Overview
 <table><tbody>
 <tr><td><b>Name</b></td><td><CopyableCode code="corpora" /></td></tr>

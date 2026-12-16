@@ -29,11 +29,14 @@ guards.mjs        guards 1-4 + 6: spec-coverage diff == exclusions exactly ·
                   selects
 patch-provider-utils.mjs  local docgen fix (Required Params for SELECT-routed
                   body methods) - postinstall hook; still needed at
-                  provider-utils 0.7.7; upstream diff in upstream/
+                  provider-utils 0.8.0; upstream diff in upstream/
 enrich-select-docs.mjs    post-docgen: body params for POST-as-SELECT pages,
                   curated Query Example tabs (docgen-select-examples.yaml)
 scrub-docs.mjs    post-docgen: suppress pageToken/pageSize (and any header
                   params) from SQL samples and param tables
+docs-callouts.mjs post-docgen: caution blocks on the service/resource pages
+                  listed in docs-callouts.yaml (surfaces verified live as
+                  not working with a GEMINI_API_KEY)
 check-doc-examples.mjs    guard 7: docs-index SQL blocks must match smoke
                   queries verbatim (exemptions by heading, with reasons)
 exclusions.yaml   the documented 5-op exclusion list (guard 1 contract)

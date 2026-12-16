@@ -22,6 +22,12 @@ import SchemaTable from '@site/src/components/SchemaTable/SchemaTable';
 
 Creates, updates, deletes, gets or lists a <code>text</code> resource.
 
+:::caution[Legacy PaLM methods]
+
+No current model supports `generate_text`, `embed_text` or `batch_embed_text`, and `count_text_tokens` returns 404 even on the embedding models that list it (verified 2026-12-16). Use `gemini.models.content`, `gemini.models.embeddings` and `gemini.models.token_counts`.
+
+:::
+
 ## Overview
 <table><tbody>
 <tr><td><b>Name</b></td><td><CopyableCode code="text" /></td></tr>

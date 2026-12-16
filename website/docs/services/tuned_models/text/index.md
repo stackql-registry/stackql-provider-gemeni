@@ -22,6 +22,12 @@ import SchemaTable from '@site/src/components/SchemaTable/SchemaTable';
 
 Creates, updates, deletes, gets or lists a <code>text</code> resource.
 
+:::caution[Not available with an API key]
+
+Model tuning is not available through the Gemini API: the `tunedModels` endpoints return 501 `UNIMPLEMENTED` for a `GEMINI_API_KEY` (verified 2026-12-16). Reads return no rows (stackql writes the HTTP error to stderr); other methods fail.
+
+:::
+
 ## Overview
 <table><tbody>
 <tr><td><b>Name</b></td><td><CopyableCode code="text" /></td></tr>

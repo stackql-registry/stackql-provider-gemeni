@@ -22,6 +22,12 @@ import SchemaTable from '@site/src/components/SchemaTable/SchemaTable';
 
 Creates, updates, deletes, gets or lists a <code>messages</code> resource.
 
+:::caution[Legacy PaLM methods]
+
+No current model supports `generate_message` or `count_message_tokens` (both return 404, verified 2026-12-16), and Google has since removed both methods from the API. Use `gemini.models.content` and `gemini.models.token_counts`.
+
+:::
+
 ## Overview
 <table><tbody>
 <tr><td><b>Name</b></td><td><CopyableCode code="messages" /></td></tr>
