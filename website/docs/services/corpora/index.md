@@ -9,12 +9,18 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage gemini resources using SQL
+description: "Query, deploy and manage gemini corpora resources using SQL"
 custom_edit_url: null
 image: /img/stackql-gemini-provider-featured-image.png
 ---
 
 corpora service documentation.
+
+:::caution[Not available with an API key]
+
+The `corpora` endpoints do not accept a Gemini API key: listing corpora with a `GEMINI_API_KEY` returns 401 `UNAUTHENTICATED` (verified 2026-12-16). They need OAuth credentials, which this provider does not use. Reads return no rows (stackql writes the HTTP error to stderr); other methods fail.
+
+:::
 
 :::info[Service Summary]
 

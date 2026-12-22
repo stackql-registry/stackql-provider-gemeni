@@ -422,4 +422,54 @@ mock smoke. Do not re-derive any of the following.
   interactive WSL session (no profile file, not inherited by build shells).
   `make smoke-live` sources a git-ignored `.env` if present. The OAuth-only
   question for tunedModels/corpora permissions ops remains (gemini: verify)
-  until a live run.
+  until a live run. (Both answered 2026-12-16 - see "Publish-readiness
+  findings" below.)
+
+## Publish-readiness findings (pinned 2026-12-16)
+
+Run on Windows 11 (Git Bash) with stackql v1.2.1028 (omnisdk engine),
+provider-utils 0.8.0, node 24. Do not re-derive.
+
+- **stackql v1.2.1028** (verified): build + guards green; regenerated
+  artifacts identical to the committed ones; meta routes 10 services / 33
+  resources / 76 methods, zero errors; mock smoke 17/17; live smoke 6/6.
+  CI (`.github/workflows/ci.yml`) installs the latest stackql via
+  stackql/setup-stackql@v2.
+- **Empty lists** (verified, v0.10.605 and v1.2.1028 alike): the API
+  answers an empty list with `{}` (no collection key); stackql returns an
+  empty table, exit 0, and writes `error processing response: unknown key
+  <key>` to stderr. A read that gets an HTTP error is also an empty table
+  with exit 0 (`http response status code: <n>, response body: ...` on
+  stderr). tests/smoke.cjs strips the first and fails on the second.
+- **OAuth-only / unavailable surfaces** (verified live 2026-12-16, closes
+  the control-plane note above): `corpora` list -> 401 UNAUTHENTICATED (API
+  keys rejected); `tunedModels` list/get/permissions -> 501 UNIMPLEMENTED;
+  `models:countMessageTokens` / `:countTextTokens` -> 404 (also on
+  gemini-embedding-001, which lists countTextTokens); no live model
+  supports generateMessage, countMessageTokens, generateText, embedText or
+  batchEmbedText. Shipped with doc callouts (factory/docs-callouts.yaml),
+  not excluded.
+- **Docgen patch still needed at provider-utils 0.8.0** (verified): the
+  getRequiredBodyParams allowlist still lacks 'select'. Note `npm install
+  <pkg>` does not run the root postinstall - run
+  `node factory/patch-provider-utils.mjs` after one.
+- **Discovery drift**: upstream revision 20261216 vs pinned 20260729 is a
+  real content change: +8 methods (`environments` create/get/list/delete
+  and files media upload/download; `interactions.auth_tokens`
+  create/delete), -2 (`models.generateMessage`,
+  `models.countMessageTokens`), schemas +52 -7 ~203. Not re-pinned: the new
+  resources need a taxonomy decision (CLAUDE.md, "Taxonomy").
+- **Registry e2e test** (stackql/stackql-provider-tests, run by the
+  registry CI with the latest stackql): its `DESCRIBE EXTENDED` walk only
+  tolerates "SELECT not supported for this resource"; omnisdk reports an
+  exec-only resource as `stackqldoc: resource "<r>" declares no select verb`
+  (deliberate, documented in omnisdk), so the walk stops at the first such
+  resource (`auth_tokens.tokens` here), and test-provider.sh does not
+  propagate the exit code, so the job still passes. With that message
+  accepted the walk passes in full: 10 services, 33 resources, 76 methods,
+  26 selectable, every SHOW INSERT INTO clean.
+- **Windows**: npm scripts with single-quoted JSON args (generate) need
+  `npm_config_script_shell` set to Git Bash; the meta-routes harness needs
+  `--no-server` and a server started by hand; smoke.cjs builds its registry
+  URL with pathToFileURL (stackql v1.2 accepts `file:///D:/...`; v0.10.605
+  needs `file://D:/...`).

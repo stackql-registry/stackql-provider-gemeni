@@ -9,12 +9,18 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage gemini resources using SQL
+description: "Query, deploy and manage gemini tuned_models resources using SQL"
 custom_edit_url: null
 image: /img/stackql-gemini-provider-featured-image.png
 ---
 
 tuned_models service documentation.
+
+:::caution[Not available with an API key]
+
+Model tuning is not available through the Gemini API: the `tunedModels` endpoints return 501 `UNIMPLEMENTED` for a `GEMINI_API_KEY` (verified 2026-12-16). Reads return no rows (stackql writes the HTTP error to stderr); other methods fail.
+
+:::
 
 :::info[Service Summary]
 

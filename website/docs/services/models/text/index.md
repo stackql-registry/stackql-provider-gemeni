@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage gemini resources using SQL
+description: "Query, deploy and manage the text resource in the gemini models service using SQL"
 custom_edit_url: null
 image: /img/stackql-gemini-provider-featured-image.png
 ---
@@ -21,6 +21,12 @@ import TabItem from '@theme/TabItem';
 import SchemaTable from '@site/src/components/SchemaTable/SchemaTable';
 
 Creates, updates, deletes, gets or lists a <code>text</code> resource.
+
+:::caution[Legacy PaLM methods]
+
+No current model supports `generate_text`, `embed_text` or `batch_embed_text`, and `count_text_tokens` returns 404 even on the embedding models that list it (verified 2026-12-16). Use `gemini.models.content`, `gemini.models.embeddings` and `gemini.models.token_counts`.
+
+:::
 
 ## Overview
 <table><tbody>

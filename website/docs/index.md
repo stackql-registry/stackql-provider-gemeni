@@ -12,8 +12,9 @@ keywords:
   - cloud inventory
 description: Query and interact with the Google Gemini API using SQL
 custom_edit_url: null
-image: /img/stackql-cover.png
+image: /img/stackql-gemini-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';
@@ -52,6 +53,18 @@ The `gemini` provider authenticates with a Gemini API key sent in the `x-goog-ap
 - <CopyableCode code="GEMINI_API_KEY" /> - a Gemini API key, created in [Google AI Studio](https://aistudio.google.com/apikey)
 
 The key is only ever sent as a request header - never in the URL query string.
+
+:::caution[Not available with an API key]
+
+The provider maps the whole `v1beta` discovery document, but some of it does not work with a `GEMINI_API_KEY` (verified 2026-12-16):
+
+- `corpora` - the API rejects API keys (401 `UNAUTHENTICATED`); corpora need OAuth credentials, which this provider does not use.
+- `tuned_models` - the API returns 501 `UNIMPLEMENTED`; model tuning is not available through the Gemini API.
+- `models.messages` and `models.text` - legacy PaLM methods that no current model supports.
+
+Reads against these return no rows (stackql writes the HTTP error to stderr); other methods fail. The service and resource pages carry the same note.
+
+:::
 
 ## Example Queries
 
