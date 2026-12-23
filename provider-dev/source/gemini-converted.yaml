@@ -6,7 +6,7 @@ info:
   x-discovery-doc-revision: '20260729'
   contact:
     name: StackQL Studios
-    url: https://github.com/stackql-registry/stackql-provider-gemeni
+    url: https://github.com/stackql-registry/stackql-provider-gemini
     email: info@stackql.io
 externalDocs:
   url: https://developers.generativeai.google/api

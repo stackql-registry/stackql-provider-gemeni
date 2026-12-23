@@ -1,10 +1,10 @@
-# robots.txt for gemeni-provider.stackql.io, the StackQL gemini provider docs.
+# robots.txt for gemini-provider.stackql.io, the StackQL gemini provider docs.
 # Every crawler, search engine and AI agent may read every page. For agents
 # the docs are also published as llms.txt (an index of every page) and
 # llms-full.txt (every page as Markdown), and each page has a Markdown copy
 # at <page>/index.md.
-#   https://gemeni-provider.stackql.io/llms.txt
-#   https://gemeni-provider.stackql.io/llms-full.txt
+#   https://gemini-provider.stackql.io/llms.txt
+#   https://gemini-provider.stackql.io/llms-full.txt
 
 User-agent: *
 Allow: /
@@ -28,4 +28,4 @@ User-agent: MistralAI-User
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://gemeni-provider.stackql.io/sitemap.xml
+Sitemap: https://gemini-provider.stackql.io/sitemap.xml

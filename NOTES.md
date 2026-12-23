@@ -1,4 +1,4 @@
-# Build notes - stackql-provider-gemeni
+# Build notes - stackql-provider-gemini
 
 Working notes from the initial factory build (2026-07-31). The binding rules
 and pinned findings live in CLAUDE.md; this file records context that does
@@ -52,15 +52,10 @@ findings".
    `models.generateMessage` / `models.countMessageTokens`. Re-pin
    (`make pin && make all`) needs a taxonomy decision for the new
    resources.
-2. Microsite host: GitHub Pages serves the site at
-   `gemeni-provider.stackql.io` (DNS, Pages custom domain, stackql.io
-   catalog and redirects all use the repo spelling), not the
-   `gemini-provider.stackql.io` planned here, which has no DNS record.
-   `website/docusaurus.config.js` sets `config.url` to the live host; move
-   both together if the site is renamed.
-3. Registry publication PR from `provider-dev/openapi/src/gemini/` - manual
-   gate. Add `images/gemini.png` to the registry for the catalog icon.
-4. `models.predict` / `models.predictLongRunning` (Imagen/Veo surface),
+2. Registry: published as gemini v26.12.00509 (stackql-provider-registry
+   #508, #509). Still open: add `images/gemini.png` to the registry for the
+   catalog icon.
+3. `models.predict` / `models.predictLongRunning` (Imagen/Veo surface),
    `dynamic`, `auth_tokens` and `generated_files` operations were not
    exercised live and have no curated doc examples - extend
    factory/docgen-select-examples.yaml if they get real usage.
