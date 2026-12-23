@@ -130,7 +130,7 @@ const openApiDoc = {
     description: doc.description,
     version: doc.version,
     'x-discovery-doc-revision': doc.revision,
-    contact: { name: 'StackQL Studios', url: 'https://github.com/stackql-registry/stackql-provider-gemeni', email: 'info@stackql.io' },
+    contact: { name: 'StackQL Studios', url: 'https://github.com/stackql-registry/stackql-provider-gemini', email: 'info@stackql.io' },
   },
   externalDocs: { url: doc.documentationLink },
   servers: [{ url: serverUrl }],

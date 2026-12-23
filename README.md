@@ -1,4 +1,4 @@
-# stackql-provider-gemeni
+# stackql-provider-gemini
 
 StackQL provider for the Google Gemini API (`generativelanguage.googleapis.com`, `v1beta`), mastered from one factory pipeline. One provider, `gemini`, covers inference (generateContent, embeddings, token counting, batches) and the API's own management surface (models, tuned models and permissions, files, cached contents, corpora, file search stores, long-running operations) - everything reachable with a `GEMINI_API_KEY`.
 
